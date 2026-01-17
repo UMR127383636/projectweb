@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>生存指南：购物与社交平台的推荐算法对消费决策的影响</title>
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2d;
+      --text:#eaf0ff;
+      --muted:#b9c3df;
+      --line:#24304a;
+      --accent:#6ea8fe;
+      --ok:#19a15f;
+      --bad:#d64545;
+      --shadow: 0 10px 24px rgba(0,0,0,.28);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC","Microsoft YaHei", Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(110,168,254,.35), transparent),
+        radial-gradient(900px 500px at 95% 10%, rgba(170,120,255,.25), transparent),
+        var(--bg);
+      line-height:1.7;
+    }
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width:1020px;margin:0 auto;padding:18px}
+    .hero{
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .heroGrid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      align-items:center;
+    }
+    h1{margin:4px 0 8px;font-size:34px;letter-spacing:.2px}
+    .sub{margin:0;color:var(--muted)}
+    .nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0;}
+    .chip{
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:6px 10px;
+      background: rgba(14,22,40,.6);
+      color:var(--text);
+      font-size:13px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      line-height:1;
+    }
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .btn{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px 12px;
+      background:#0e1628;
+      color:var(--text);
+      cursor:pointer;
+      transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+    }
+    .btn:hover{filter:brightness(1.08);box-shadow:0 10px 20px rgba(0,0,0,.18)}
+    .btn:active{transform:scale(.98)}
+    .ghost{background:transparent}
+
+    .card{
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:16px;
+      margin:14px 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: 0 6px 16px rgba(0,0,0,.22);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .card:hover{transform: translateY(-3px); box-shadow: 0 14px 28px rgba(0,0,0,.30);}
+    h2{margin:0 0 8px;font-size:22px}
+    h3{margin:10px 0 6px;font-size:16px;color:var(--text)}
+    .muted{color:var(--muted)}
+    .mini{font-size:12px;color:var(--muted)}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .hr{border:none;border-top:1px solid var(--line);margin:16px 0}
+
+    /* Accordion */
+    .acc{
+      width:100%;
+      text-align:left;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:#0e1628;
+      color:var(--text);
+      cursor:pointer;
+      margin:8px 0;
+      transition: filter .12s ease, transform .12s ease;
+    }
+    .acc:hover{filter:brightness(1.08)}
+    .acc:active{transform:scale(.99)}
+    .panel{
+      display:none;
+      padding:10px 14px;
+      margin:6px 0 12px;
+      border-left:3px solid var(--accent);
+      border-radius:14px;
+      background: rgba(14,22,40,.55);
+      color:var(--muted);
+    }
+
+    /* Reveal animation */
+    .reveal{opacity:1; transform:none; transition:all .55s ease}
+    body.js .reveal{opacity:0; transform:translateY(12px)}
+    body.js .reveal.show{opacity:1; transform:none}
+
+    /* Table */
+    .table-wrap{
+      width:100%;
+      overflow-x:auto;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background: rgba(14,22,40,.35);
+      margin-top:10px;
+    }
+    table.table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:0;
+      font-size:14px;
+    }
+    table.table thead th{
+      background:#0e1628;
+      color:var(--muted);
+      font-weight:600;
+      border-bottom:1px solid var(--line);
+    }
+    table.table th, table.table td{
+      border-bottom:1px solid var(--line);
+      padding:10px;
+      text-align:left;
+      vertical-align:top;
+      word-break:break-word;
+      white-space:normal;
+    }
+    table.table tbody tr:hover{background: rgba(255,255,255,.03);}
+
+    details{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:10px 12px;
+      background: rgba(14,22,40,.55);
+    }
+    details summary{
+      cursor:pointer;
+      list-style:none;
+      user-select:none;
+      font-weight:600;
+    }
+    details summary::-webkit-details-marker{display:none;}
+    details summary::after{
+      content:"▾";
+      float:right;
+      opacity:.7;
+      transition: transform .15s ease;
+    }
+    details[open] summary::after{transform: rotate(180deg);}
+
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(14,22,40,.6);
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .foot{color:var(--muted);text-align:center;margin:28px 0 10px;font-size:13px}
+
+    /* Quiz */
+    .quiz{
+      margin-top:10px;
+    }
+    .quiz .q{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+      background: rgba(14,22,40,.45);
+      margin:10px 0;
+    }
+    .qtitle{
+      margin:0 0 10px;
+      font-weight:700;
+      color:var(--text);
+    }
+    .options{
+      display:grid;
+      gap:8px;
+      margin:0;
+      padding:0;
+      list-style:none;
+    }
+    .opt{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:#0e1628;
+      cursor:pointer;
+      user-select:none;
+      transition: filter .12s ease, transform .12s ease;
+    }
+    .opt:hover{filter:brightness(1.08)}
+    .opt:active{transform:scale(.99)}
+    .opt input{
+      margin-top:3px;
+      transform: scale(1.05);
+    }
+    .feedback{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      display:none;
+    }
+    .feedback.ok{border-color: rgba(25,161,95,.55)}
+    .feedback.bad{border-color: rgba(214,69,69,.55)}
+    .feedback .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-weight:700;
+      margin-right:10px;
+    }
+    .feedback.ok .tag{color: var(--ok)}
+    .feedback.bad .tag{color: var(--bad)}
+    .quiz-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .score{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background: rgba(14,22,40,.45);
+      display:none;
+    }
+
+    @media (max-width:860px){
+      .heroGrid{grid-template-columns:1fr}
+      h1{font-size:28px}
+      .grid3{grid-template-columns:1fr}
+      .btn{width:100%}
+    }
+    @media (max-width:720px){
+      table.table{font-size:13px}
+      table.table th, table.table td{padding:8px}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <!-- HERO -->
+    <section class="hero reveal">
+      <div class="heroGrid">
+        <div>
+          <h1>生存指南：购物与社交平台的推荐算法对消费决策的影响</h1>
+
+          <div class="row" style="margin-top:12px"></div>
+
+          <div class="nav">
+            <a class="chip" href="#story">真实体验</a>
+            <a class="chip" href="#research">访谈调研与质性编码</a>
+            <a class="chip" href="#concepts">概念解释</a>
+            <a class="chip" href="#analysis">案例分析</a>
+            <a class="chip" href="#strategies">生存策略</a>
+            <a class="chip" href="#quiz">互动测试</a>
+          </div>
+        </div>
+
+        <div></div>
+      </div>
+    </section>
+
+    <!-- STORY / PROCESS -->
+    <section id="story" class="card reveal">
+      <h2>真实体验</h2>
+ 
+
+      <p>
+        近期，我想购买一台手机，并在 BiliBili 上开始观看评测视频。自此之后，京东、小红书以及 BiliBili 本身都开始向我推送有关手机排行、手机体验，以及各品牌手机使用的好处与坏处等内容。通常在一个平台搜索完之后，其他平台也会开始推送相关信息。
+      </p>
+
+      <p>
+        目前距离我最初产生买手机的想法已经过去两个月。期间，我从一开始想买 iPhone 15 到关注 iPhone 17；之后因为我个人对护眼与续航的要求，以及相对有限的预算，我又对红米 K80 至尊版感兴趣。但就在我快要下单之时，我了解到这款手机的屏幕是天马屏，并且对眼睛不太友好，不过其他参数确实让我很满意。后来我又对荣耀 Magic 7 与荣耀 GT Pro 感兴趣，但它们都是 LTPO 屏幕，并且 Magic 7 的续航相对较差，GT Pro 的护眼又没那么好。
+      </p>
+
+      <p>
+        在平台不断推送相关信息的期间，我总能在自己感兴趣、甚至快要下单的手机上看到一系列负面消息，还接触到一些新的概念，比如“天马屏”和“LTPO”。因此，直到现在我依旧没有买手机。在这两个月中，这促使我思考：大家购买的冲动是否会被平台影响？各平台是否存在引导性，从而在某种程度上左右消费者的购买倾向？例如在推广测评时，不论是负面还是正面评价，都可能形成一种隐含的影响。
+      </p>
+
+      <p>
+        但同时，当我需要购买类似电子产品时，我确实会先去观看测评视频再选择购买，因为这是快速收集手机信息的一种方式。然而，当我个人已经基本决定后，却持续刷到与当时感兴趣的手机相关的负面消息，这让我对算法的运作感到烦恼。这导致我不断更换自己想购买的机型。我原本只是想获取相关信息，但现在商品信息的算法推荐已经彻底扰乱了我的购买思路。
+      </p>
+
+      <p>
+        后续，我对这一经历进行了反思：我发现我一开始并没有一个准确的预算范围，也没有明确自己的需求。我对手机的要求尚不明确；实际上，明确需求加上合适的预算范围就已经能淘汰大部分手机选项。在做相关调查的过程中，几乎每一款手机都被推送了大量的负面消息，这些消息确实影响到我自己的决策和想法，我的判断标准也在不断变化，因此导致我现在依旧没有做好决定。这让我意识到了平台算法对于购物的影响力。
+      </p>
+
+      <div class="grid3" style="grid-template-columns: 1fr 1fr; margin-top:10px;">
+        <div class="card" style="margin:0">
+          <img src="image1.jpg" alt="截图1：平台推荐/购买信息流" style="width:100%; border-radius:16px; border:1px solid var(--line); display:block;">
+          <p class="mini" style="margin:8px 0 0">图1：相关内容被持续推荐。</p>
+        </div>
+        <div class="card" style="margin:0">
+          <img src="image2.jpg" alt="截图2：平台首页/补贴与推荐入口" style="width:100%; border-radius:16px; border:1px solid var(--line); display:block;">
+          <p class="mini" style="margin:8px 0 0">图2：相关内容被持续推荐。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESEARCH -->
+    <section id="research" class="card reveal">
+      <h2>2) 调研访谈与质性编码结果表</h2>
+      <p class="muted" style="margin:0 0 10px">
+        本次采访采用半结构访谈，与一名同学讨论近期被算法影响购物决策的经历。
+      </p>
+
+      <div class="card" style="margin:0">
+        <h3>受访者A：加湿器购买经历</h3>
+
+<details open>
+  <summary>访谈题目与回答（点击收起/展开）</summary>
+  <div class="mini" style="margin-top:10px">
+    <p><strong>Q1：</strong>你最近一次觉得被各种推荐影响到购买决策的经历是什么？</p>
+    <p><strong>A1：</strong>我最近想买加湿器。</p>
+
+    <p><strong>Q2：</strong>你为什么想买加湿器？</p>
+    <p><strong>A2：</strong>因为最近开了暖气，房间太干了，所以需要加湿器。</p>
+
+    <p><strong>Q3：</strong>你打算把加湿器放在哪里用？</p>
+    <p><strong>A3：</strong>放在房间里面用。</p>
+
+    <p><strong>Q4：</strong>你一般在哪里购买电器产品？为什么会选这个平台？</p>
+    <p><strong>A4：</strong>我一般在京东上买电器产品，因为京东据说买电器口碑好一点，售后也相对放心。</p>
+
+    <p><strong>Q5：</strong>你准备购买前，会不会先去别的平台做功课？通常先去哪？</p>
+    <p><strong>A5：</strong>会。我先去看看小红书上有没有推荐。</p>
+
+    <p><strong>Q6：</strong>你最开始更倾向买哪种加湿器？理由是什么？</p>
+    <p><strong>A6：</strong>我本来要买有雾加湿器，而且当时看的也是销量最高的那种。</p>
+
+    <p><strong>Q7：</strong>你一开始看“有雾加湿器”的时候，主要关注哪些信息？</p>
+    <p><strong>A7：</strong>主要看销量、评价，以及别人用起来的体验，比如加湿效果强不强、声音大不大、好不好清洁之类的。</p>
+
+    <p><strong>Q8：</strong>你后来是从什么时候开始动摇的？是什么内容让你开始犹豫？</p>
+    <p><strong>A8：</strong>后来我开始刷到小红书上说，有雾加湿器如果清洁不到位，可能会带来健康风险，然后我就开始犹豫了。我还刷到过说韩国以前出现过大范围使用加湿器导致严重后果的事件，这种内容让我更担心。</p>
+
+    <p><strong>Q9：</strong>那之后，你的购买方案发生了什么变化？</p>
+    <p><strong>A9：</strong>我看到有人推荐无雾加湿器。</p>
+
+    <p><strong>Q10：</strong>你在这个过程中有没有接触到新的知识或者想法？</p>
+    <p><strong>A10：</strong>我接触到的就是“有雾”和“无雾”的区别。无雾是把水分蒸发或者打散成看不见的水汽，所以看起来没有雾；有雾是直接喷出能看到的雾。然后我也刷到很多人说，有雾加湿器如果用自来水可能会有白粉问题，所以为了减少白粉，最好用纯净水。相比之下，无雾对水的质量要求好像没那么高。</p>
+
+    <p><strong>Q11：</strong>那你为什么没有买无雾加湿器？</p>
+    <p><strong>A11：</strong>无雾加湿器普遍更贵一点，有点超出预算，所以我现在还是在纠结。</p>
+
+    <p><strong>Q12：</strong>你在纠结期间，平台的推荐内容对你有什么影响？</p>
+    <p><strong>A12：</strong>我会发现自己越看越多，推荐内容也越来越集中。比如我本来只是想看看买哪个型号，但后来会不停刷到“有雾不安全”“必须用纯净水”“某些情况会怎么样”这种内容，反而把我搞得更犹豫。</p>
+
+    <p><strong>Q13：</strong>这种持续推送对你的情绪有什么影响？</p>
+    <p><strong>A13：</strong>有点烦。因为我本来是想尽快买到合适的，但刷到越多信息越难决定。</p>
+
+    <p><strong>Q14：</strong>到目前为止你的决策结果是什么？买了吗？</p>
+    <p><strong>A14：</strong>最后没有买。</p>
+
+    <p><strong>Q15：</strong>如果你回看这次经历，你觉得平台推荐内容让你获得了更多信息，还是存在引导购买决策的可能性？</p>
+    <p><strong>A15：</strong>一开始我是想知道更多有关加湿器的信息，了解一下别人的使用经历。但是平台会一直推荐有关的内容，正面负面都有。看到过多的负面消息让我变得很犹豫。无雾价格又偏贵，因此我觉得存在引导我想法的可能性，让我一直觉得有更合适、也有更好的产品。</p>
+
+    <p><strong>Q16：</strong>你现在有没有打算用一些办法，让自己不那么被推荐影响？</p>
+    <p><strong>A16：</strong>我觉得可能要更明确自己的需求和预算，然后再去搜索，而不是没有想法地一直看别人推荐。</p>
+  </div>
+</details>
+
+
+        <p class="mini" style="margin:10px 0 0">
+          本部分按照质性编码方式对访谈资料进行整理，先从受访者原话中提取重要片段，并贴上标签，再将标签内容与重要概念（如算法权力、可见性/不可见性、信息茧房）建立关系，从而对案例进行分析。此外，为保护隐私，访谈材料已进行匿名化处理。
+        </p>
+      </div>
+
+      <hr class="hr">
+
+      <h3>质性编码结果表</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>原话</th>
+              <th>标签</th>
+              <th>理由解释</th>
+              <th>对决策的影响</th>
+              <th>对应的概念</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>“我先去看看小红书上有没有推荐。”</td>
+              <td>主动信息搜集</td>
+              <td>主动去平台找信息作为购买前准备</td>
+              <td>信息补充</td>
+              <td>可见性/不可见性</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>“本来要买有雾…销量最高的那种。”</td>
+              <td>初始偏好；受排序影响</td>
+              <td>用销量和排名作为“好”的依据</td>
+              <td>影响购买倾向</td>
+              <td>算法权力</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>“刷到清洁不到位可能有健康风险…开始犹豫。”</td>
+              <td>风险被放大</td>
+              <td>风险信息直接导致想法动摇</td>
+              <td>开始犹豫</td>
+              <td>可见性/不可见性</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>“韩国以前出现…严重后果…更担心。”</td>
+              <td>放大风险</td>
+              <td>极端案例被提出，增加风险担忧</td>
+              <td>增加犹豫</td>
+              <td>可见性/不可见性</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>“开始推荐我去看无雾…从有雾去看无雾。”</td>
+              <td>想法改变</td>
+              <td>推荐把无雾信息推到更显眼的位置</td>
+              <td>改变方案</td>
+              <td>算法权力</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>“有雾用自来水会有白粉…最好用纯净水。”</td>
+              <td>引入“白粉”问题与水质要求</td>
+              <td>有了新的判断标准，而不是只看加湿效果</td>
+              <td>提高对水质的要求</td>
+              <td>可见性/不可见性</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>“无雾更贵…超出预算…纠结。”</td>
+              <td>预算约束；信息过多</td>
+              <td>受到预算的限制，加上获取过多的信息导致难以做出决策</td>
+              <td>犹豫不决或者不买</td>
+              <td>算法权力</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td>“越刷越多…反而更犹豫…有点烦。”</td>
+              <td>信息过多；负面情绪</td>
+              <td>看到越来越多有关风险、避雷、劝退的内容，导致受访者觉得很烦躁，越看越烦，干脆不买了</td>
+              <td>放弃购买</td>
+              <td>信息茧房</td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td>“更明确需求预算…再去搜索…别一直看推荐。”</td>
+              <td>夺回控制权；主动搜索，不要刷新推荐</td>
+              <td>先明确需求和预算，再用搜索获取信息，而不是一直刷推荐流</td>
+              <td>减少影响</td>
+              <td>生存策略</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CONCEPTS -->
+    <section id="concepts" class="card reveal">
+      <h2>3) 概念解释（点开看）</h2>
+
+      <button class="acc">算法权力</button>
+      <div class="panel">
+        算法权力是平台用算法通过排序、分类、关联、筛选，从而分配注意力与信息可见性，进而隐秘地改变其用户的选择、判断和想法。
+      </div>
+
+      <button class="acc">可见性 / 不可见性</button>
+      <div class="panel">
+        可见性/不可见性是指算法决定哪些信息更容易被用户看到，哪些信息更难被刷到，从而使用户接触到不全面的信息，进而影响和改变用户的想法。
+      </div>
+
+      <button class="acc">信息茧房</button>
+      <div class="panel">
+        信息茧房是指算法根据用户的持续互动，不断向其推荐相似内容，使其接触到的内容范围越来越集中，并形成循环。
+      </div>
+
+      <button class="acc">Informational determinism</button>
+      <div class="panel">
+        Informational determinism 的意思是一个人最终的决定，会在很大程度上被此前不断点击的帖子与停留过的信息所塑造。
+      </div>
+    </section>
+
+    <!-- ANALYSIS -->
+    <section id="analysis" class="card reveal">
+      <h2>4) 概念在本案例中的体现（点开看）</h2>
+
+      <button class="acc">算法权力（对应编号2、5、7）</button>
+      <div class="panel">
+        <p>首先，在本案例中，受访者在编号2中提到以高销量为其选择标准，说明其认为销量与质量之间有着直接联系。算法通过对商品进行排序，让群众认为排名越高的商品意味着越好，因此影响用户的购买选择。</p>
+        <p>其次，算法的关联性可从编号5中看到：受访者受到影响，从有雾加湿器转向无雾加湿器。算法把有雾与危害关联起来，同时将无雾与安全关联起来，进一步引导受访者选择相对来说价格更高的无雾加湿器。</p>
+        <p>编号7则展示受访者接收到了大量信息，并且已经不再相信有雾加湿器是合适的选择，但由于预算限制，因此仍然非常犹豫。</p>
+      </div>
+
+      <button class="acc">可见性 / 不可见性（对应编号1、3、4、6）</button>
+      <div class="panel">
+        <p>首先，在编号1中可观察到，受访者先主动去小红书查看是否有相关推荐。这表明受访者在这一阶段已经处于由平台决定可见性的环境中，并通过查看他人的评价来获取相关信息。</p>
+        <p>编号3则能看出，受访者在刷到“如果清洁不到位可能有健康风险”后开始犹豫，这说明受访者接触到了大量相关负面信息，且负面信息在推荐流中占有较大的比例。</p>
+        <p>编号4中韩国相关报道为“有雾加湿器是有害的”这一想法提供了有力的证据，使得受访者更加担忧，这也表明极端案例更容易被推送。</p>
+        <p>之后在编号6中，受访者将“白粉”和“必须使用纯净水”等作为新的判断标准。可见性/不可见性使受访者不断接触到有雾加湿器的负面信息；在本次访谈中，有雾加湿器的正面信息几乎没有出现。</p>
+      </div>
+
+      <button class="acc">信息茧房（对应编号8）</button>
+      <div class="panel">
+        <p>在编号8中，受访者明确说到“越刷越多、推荐越来越集中、反而更犹豫、很烦”。首先，受访者在搜索过相关信息后，平台和算法就会持续不断地提供相关内容；当受访者休闲娱乐的时候，社交平台也会为其推荐相关信息，使其无时无刻都能收到相关信息。</p>
+        <p>过多信息导致受访者感到烦躁，并最终选择放弃购买。信息茧房的形成与 endless you-loop 有着强烈的关联，其形成原因是受访者越是频繁观看某一类帖子或点进去，就越容易继续被推送相关信息，最终形成信息茧房与 echo chamber。</p>
+      </div>
+
+      <button class="acc">Informational determinism</button>
+      <div class="panel">
+        <p>在本例中可以看到，受访者一旦开始搜索和浏览有雾加湿器相关内容，平台便根据其互动不断推送相关内容，使受访者的注意力与判断标准不断发生变化，并因预算限制在纠结中决定放弃原先打算购买加湿器的想法。</p>
+      </div>
+    </section>
+
+
+    <!-- STRATEGIES -->
+    <section id="strategies" class="card reveal">
+      <h2>5) 生存策略</h2>
+
+      <h3 style="margin:10px 0 6px">本案例生存策略</h3>
+      <div class="grid3">
+        <div class="card" style="margin:0">
+          <h3>策略1：先定需求与标准</h3>
+          <p class="muted">首先，在有购买欲望的时候，需要明确自己的需求、预算和绝对不能接受的缺点。在充分了解自己的明确需求之后，再开始查找测评。最重要的是把自己的判断标准固定下来，减少算法排序和关联推荐的影响。</p>
+        </div>
+        <div class="card" style="margin:0">
+          <h3>策略2：用精准搜索代替推荐</h3>
+          <p class="muted">其次，用准确搜索来代替刷新“推荐流”，并且可以在无痕模式下进行搜索。这是为了尽可能防止留下历史搜索记录，避免别的平台后续继续推送相关信息。精准搜索也能更迅速、精准地了解到自己想知道的东西，防止刷到单一评价。</p>
+        </div>
+        <div class="card" style="margin:0">
+          <h3>策略3：主动搜索双面评价</h3>
+          <p class="muted">第三，可以主动搜索双面评价：如果某一商品只被推荐好评，则主动搜索是否有相关避雷；同理，如果某一商品只被推荐差评，则主动搜索是否有相关好评。这是为了确保自己能够获得更平衡的信息，获取两面的评价，避免算法的可见性影响。</p>
+        </div>
+        <div class="card" style="margin:0">
+          <h3>策略4：设置冷静期</h3>
+          <p class="muted">第四，适当给自己设置冷静期，特别是在算法影响下对某种商品产生强烈购买欲望时，例如很多博主强烈推荐、存在大量好评时，可以先等待一段时间，暂时不关注该产品，等冷静下来再决定是否购买。</p>
+        </div>
+      </div>
+
+      <h3 style="margin:14px 0 6px">通用生存策略</h3>
+      <div class="grid3">
+        <div class="card" style="margin:0">
+          <h3>通用1：善用“减少推荐”</h3>
+          <p class="muted">首先，刷短视频时，善用“减少推荐”功能，及时减少自己不喜欢或者三观不正确的内容推荐。</p>
+        </div>
+        <div class="card" style="margin:0">
+          <h3>通用2：多来源核查</h3>
+          <p class="muted">其次，对重要信息一定要进行不同来源的核查，不要轻易被推荐的信息影响自己的观点与看法。</p>
+        </div>
+        <div class="card" style="margin:0">
+          <h3>通用3：保持自己的判断</h3>
+          <p class="muted">同时，最重要的是一定要明确自己的需求，并在自己心中有一定的判断标准。无论是观点还是购买需求，都要有自己的思考。</p>
+        </div>
+      </div>
+    </section>
+    
+    <!-- QUIZ -->
+    <section id="quiz" class="card reveal">
+      <h2>6) 互动测试</h2>
+      <p class="muted" style="margin:0 0 10px">选完后点“提交本题”即可看到对错与正确答案。最后可查看总分。</p>
+
+      <div class="quiz" id="quizRoot">
+
+        <!-- Q1 -->
+        <div class="q" data-answer="B">
+          <p class="qtitle">第1题：下面哪一句最能体现算法权力？</p>
+          <ul class="options">
+            <li class="opt"><input type="radio" name="q1" value="A"> A. 我先去看看小红书上有没有推荐。</li>
+            <li class="opt"><input type="radio" name="q1" value="B"> B. 本来要买有雾加湿器，而且当时看的也是销量最高的那种。</li>
+            <li class="opt"><input type="radio" name="q1" value="C"> C. 无雾加湿器普遍更贵一点，有点超出预算。</li>
+            <li class="opt"><input type="radio" name="q1" value="D"> D. 因为最近开了暖气，房间太干了，所以需要加湿器。</li>
+          </ul>
+          <div class="quiz-actions">
+            <button class="btn" data-submit="q1">提交本题</button>
+            <button class="btn ghost" data-reset="q1">重置</button>
+          </div>
+          <div class="feedback" id="fb-q1"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="q" data-answer="C">
+          <p class="qtitle">第2题：下面哪一种情况最符合可见性/不可见性？</p>
+          <ul class="options">
+            <li class="opt"><input type="radio" name="q2" value="A"> A. 正面与负面信息出现次数差不多，因此信息很全面。</li>
+            <li class="opt"><input type="radio" name="q2" value="B"> B. 我只看了一次测评视频，平台就不再推送相关内容。</li>
+            <li class="opt"><input type="radio" name="q2" value="C"> C. 风险、避雷、极端案例更容易被刷到，其他信息反而很少出现。</li>
+            <li class="opt"><input type="radio" name="q2" value="D"> D. 我完全不看评论区，只看官方数据。</li>
+          </ul>
+          <div class="quiz-actions">
+            <button class="btn" data-submit="q2">提交本题</button>
+            <button class="btn ghost" data-reset="q2">重置</button>
+          </div>
+          <div class="feedback" id="fb-q2"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="q" data-answer="A">
+          <p class="qtitle">第3题：“越刷越多、推荐越来越集中、反而更犹豫、很烦”最符合哪一种机制？</p>
+          <ul class="options">
+            <li class="opt"><input type="radio" name="q3" value="A"> A. 信息茧房</li>
+            <li class="opt"><input type="radio" name="q3" value="B"> B. 可见性/不可见性</li>
+            <li class="opt"><input type="radio" name="q3" value="C"> C. 算法权力</li>
+            <li class="opt"><input type="radio" name="q3" value="D"> D. 信息过多</li>
+          </ul>
+          <div class="quiz-actions">
+            <button class="btn" data-submit="q3">提交本题</button>
+            <button class="btn ghost" data-reset="q3">重置</button>
+          </div>
+          <div class="feedback" id="fb-q3"></div>
+        </div>
+
+        <div class="quiz-actions" style="margin-top:14px">
+          <button class="btn" id="btnScore">查看总分</button>
+          <button class="btn ghost" id="btnResetAll">全部重置</button>
+        </div>
+
+        <div class="score" id="scoreBox"></div>
+      </div>
+    </section>
+
+    <div class="foot">© 康思洁 2300094817 生存指南：购物与社交平台的推荐算法对消费决策的影响</div>
+  </div>
+
+  <script>
+    document.body.classList.add("js");
+
+    // Reveal on scroll
+    const revealEls = document.querySelectorAll(".reveal");
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting) e.target.classList.add("show");
+      });
+    }, {threshold: 0.12});
+    revealEls.forEach(el=>io.observe(el));
+
+    // Accordion
+    document.querySelectorAll(".acc").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const panel = btn.nextElementSibling;
+        if(!panel) return;
+        panel.style.display = (panel.style.display === "block") ? "none" : "block";
+      });
+    });
+
+    // Quiz logic
+    const quizRoot = document.getElementById("quizRoot");
+    const scoreBox = document.getElementById("scoreBox");
+
+    function getPicked(name){
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : null;
+    }
+
+    function setFeedback(qName, ok, correct, picked){
+      const fb = document.getElementById(`fb-${qName}`);
+      fb.classList.remove("ok","bad");
+      fb.style.display = "block";
+
+      if(!picked){
+        fb.classList.add("bad");
+        fb.innerHTML = `<span class="tag">未作答</span>请选择一个选项后再提交。正确答案：${correct}`;
+        return;
+      }
+
+      if(ok){
+        fb.classList.add("ok");
+        fb.innerHTML = `<span class="tag">正确</span>你选择了 ${picked}。正确答案：${correct}`;
+      }else{
+        fb.classList.add("bad");
+        fb.innerHTML = `<span class="tag">错误</span>你选择了 ${picked}。正确答案：${correct}`;
+      }
+    }
+
+    function resetQuestion(qName){
+      document.querySelectorAll(`input[name="${qName}"]`).forEach(r=>r.checked=false);
+      const fb = document.getElementById(`fb-${qName}`);
+      if(fb){ fb.style.display="none"; fb.innerHTML=""; fb.classList.remove("ok","bad"); }
+    }
+
+    function lockQuestion(qName){
+      document.querySelectorAll(`input[name="${qName}"]`).forEach(r=>r.disabled=true);
+    }
+    function unlockQuestion(qName){
+      document.querySelectorAll(`input[name="${qName}"]`).forEach(r=>r.disabled=false);
+    }
+
+    // Click on option row toggles radio
+    document.querySelectorAll(".opt").forEach(li=>{
+      li.addEventListener("click", (e)=>{
+        const input = li.querySelector("input");
+        if(!input || input.disabled) return;
+        input.checked = true;
+      });
+    });
+
+    // Submit / Reset per question
+    quizRoot.querySelectorAll("[data-submit]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const qName = btn.getAttribute("data-submit");
+        const qWrap = btn.closest(".q");
+        const correct = qWrap.getAttribute("data-answer");
+        const picked = getPicked(qName);
+        const ok = picked === correct;
+
+        setFeedback(qName, ok, correct, picked);
+
+        // store result
+        qWrap.dataset.done = "1";
+        qWrap.dataset.ok = ok ? "1" : "0";
+      });
+    });
+
+    quizRoot.querySelectorAll("[data-reset]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const qName = btn.getAttribute("data-reset");
+        const qWrap = btn.closest(".q");
+        qWrap.dataset.done = "0";
+        qWrap.dataset.ok = "0";
+        unlockQuestion(qName);
+        resetQuestion(qName);
+        scoreBox.style.display = "none";
+        scoreBox.innerHTML = "";
+      });
+    });
+
+    // Score button
+    document.getElementById("btnScore").addEventListener("click", ()=>{
+      const qs = quizRoot.querySelectorAll(".q");
+      let doneCount = 0;
+      let okCount = 0;
+
+      qs.forEach(q=>{
+        const done = q.dataset.done === "1";
+        if(done) doneCount += 1;
+        if(done && q.dataset.ok === "1") okCount += 1;
+      });
+
+      scoreBox.style.display = "block";
+      scoreBox.innerHTML = `
+        <strong>总分：</strong>${okCount} / ${qs.length}
+        <div class="mini" style="margin-top:6px">已提交：${doneCount} 题；未提交：${qs.length - doneCount} 题</div>
+      `;
+    });
+
+    // Reset all
+    document.getElementById("btnResetAll").addEventListener("click", ()=>{
+      quizRoot.querySelectorAll(".q").forEach((q, idx)=>{
+        const qName = `q${idx+1}`;
+        q.dataset.done = "0";
+        q.dataset.ok = "0";
+        unlockQuestion(qName);
+        resetQuestion(qName);
+      });
+      scoreBox.style.display = "none";
+      scoreBox.innerHTML = "";
+    });
+  </script>
+</body>
+</html>
